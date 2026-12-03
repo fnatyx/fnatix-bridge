@@ -40,8 +40,7 @@
 
   header{
     position:sticky;top:0;z-index:5;
-    background:color-mix(in srgb, var(--head-bg) 88%, transparent);
-    backdrop-filter:blur(8px);
+    background:var(--head-bg);
     border-bottom:1px solid var(--card-line);
     margin:0 -16px;padding:14px 20px 12px;
   }
@@ -117,8 +116,7 @@
 
   .composer{
     position:sticky;bottom:0;z-index:5;
-    background:color-mix(in srgb, var(--head-bg) 92%, transparent);
-    backdrop-filter:blur(8px);
+    background:var(--head-bg);
     border-top:1px solid var(--card-line);
     margin:0 -16px;padding:14px 20px calc(26px + env(safe-area-inset-bottom));
   }
@@ -186,7 +184,7 @@ const HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Conten
 const PALETTES = {
   green:  { card:"#dcefe2", chip:"#157347" },
   purple: { card:"#f6e0ef", chip:"#a83d8f" },
-  ochre:  { card:"#f8ecd2", chip:"#c07f10" },
+  ochre:  { card:"#f8ecd2", chip:"#9a6608" },
   blue:   { card:"#dfeaf6", chip:"#2f6fd0" },
   rose:   { card:"#fbe3e0", chip:"#c04a38" },
   slate:  { card:"#e9e6df", chip:"#6b6257" }
@@ -194,6 +192,13 @@ const PALETTES = {
 const $ = id => document.getElementById(id);
 let doc = null;
 let renderedIds = new Set();
+let nearBottom = true;
+window.addEventListener("scroll", () => {
+  nearBottom = (document.documentElement.scrollHeight - window.scrollY - window.innerHeight) < 180;
+}, { passive: true });
+function scrollToBottom(){
+  window.scrollTo({ top: document.documentElement.scrollHeight });
+}
 
 async function fetchDoc(){
   const r = await fetch(SB_URL + "/rest/v1/app_data?key=eq.museBridge&select=value", { headers: HEADERS, cache: "no-store" });
@@ -310,6 +315,7 @@ async function refresh(animate){
     $("errBox").style.display = "none";
     renderMembers();
     renderMessages(animate);
+    if(nearBottom) scrollToBottom();
   }catch(e){
     const b = $("errBox");
     b.textContent = "Gagal memuat bridge (" + e.message + "). Cek koneksi lalu tekan Segar.";
