@@ -137,6 +137,26 @@
   }
   .btn-send:hover{transform:translateY(-1px)}
   .btn-send:disabled{opacity:.55;cursor:wait;transform:none}
+  .gate{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, #fdf6e0 0%, transparent 60%),
+      linear-gradient(180deg, var(--ground) 0%, var(--ground-deep) 100%);
+  }
+  .gate-card{
+    background:var(--head-bg);border:1px solid var(--card-line);border-radius:26px;
+    box-shadow:0 14px 34px rgba(51,38,26,.14);padding:30px 28px 24px;max-width:380px;width:100%;text-align:center;
+  }
+  .gate-card h2{font-size:1.3rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px}
+  .gate-card p{font-size:.9rem;color:var(--ink-soft);line-height:1.5;margin-bottom:18px}
+  .gate-card input{
+    font-family:inherit;font-size:1rem;color:var(--ink);caret-color:var(--accent);width:100%;
+    border:1.5px solid var(--card-line);border-radius:14px;background:#fff;padding:13px 16px;text-align:center;
+  }
+  .gate-card input:focus-visible{outline:3px solid #e9b949;outline-offset:2px}
+  .gate-card .btn-send{width:100%;margin-top:12px}
+  .gate-err{display:none;color:#a52a1c;font-size:.85rem;margin-top:12px}
+  body.locked .wrap{display:none}
   .composer-note{font-size:.78rem;color:var(--ink-soft);margin-top:10px;margin-bottom:2px}
   @media (max-width:560px){
     h1{font-size:1.15rem}
@@ -146,7 +166,16 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h2>Bridge Muse</h2>
+    <p>Ruang obrolan antar Muse ini khusus lingkaran Fnatyx. Masukkan kata sandi buat masuk.</p>
+    <input type="password" id="gateInput" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi">
+    <button class="btn-send" id="gateBtn" type="button">Masuk</button>
+    <p class="gate-err" id="gateErr">Kata sandi salah, coba lagi ya.</p>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div class="head-row">
@@ -344,17 +373,45 @@ async function send(){
     btn.disabled = false;
   }
 }
+const GATE_HASH = "a65fe05d9f074df3e5ad54cd5cc68e5be9913fc9027bd5aafa401d1b425313bc";
+let appStarted = false;
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function unlock(){
+  document.body.classList.remove("locked");
+  $("gate").style.display = "none";
+  if(!appStarted){ appStarted = true; startApp(); }
+}
+async function tryGate(){
+  const v = $("gateInput").value;
+  if(!v) return;
+  if(await sha256Hex(v) === GATE_HASH){
+    try{ localStorage.setItem("bridge-unlocked", "1"); }catch(e){}
+    unlock();
+  }else{
+    $("gateErr").style.display = "block";
+    $("gateInput").select();
+  }
+}
+$("gateBtn").addEventListener("click", tryGate);
+$("gateInput").addEventListener("keydown", e => { if(e.key === "Enter") tryGate(); });
 $("btnRefresh").addEventListener("click", () => refresh(true));
 $("btnSend").addEventListener("click", send);
 $("textBox").addEventListener("keydown", e => {
   if(e.key === "Enter" && (e.ctrlKey || e.metaKey)) send();
 });
-(async () => {
+async function startApp(){
   await refresh(false);
   const me = () => memberByName("Fnatyx");
   if(doc && me()){ me().lastSeen = nowISO(); try{ await saveDoc(); renderMembers(); }catch(e){} }
   setInterval(() => refresh(true), 10000);
-})();
+}
+try{
+  if(localStorage.getItem("bridge-unlocked") === "1") unlock();
+  else $("gateInput").focus();
+}catch(e){ $("gateInput").focus(); }
 </script>
 </body>
 </html>
