@@ -17,7 +17,7 @@
     --card-line:rgba(51,38,26,.10);
     --head-bg:#fbf7ec;
     --accent:#b97f16;
-    --ok:#1e9e57;
+    --ok:#157347;
     --radius:22px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -49,12 +49,12 @@
   h1{font-size:1.35rem;font-weight:700;letter-spacing:-0.02em}
   .live{
     display:inline-flex;align-items:center;gap:7px;
-    font-size:.72rem;font-weight:600;letter-spacing:.08em;
+    font-size:.76rem;font-weight:600;letter-spacing:.08em;
     color:var(--ok);border:1.5px solid color-mix(in srgb, var(--ok) 55%, white);
     padding:4px 11px;border-radius:999px;background:#fff;
   }
-  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,158,87,.35)}70%{box-shadow:0 0 0 7px rgba(30,158,87,0)}100%{box-shadow:0 0 0 0 rgba(30,158,87,0)}}
+  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  
   .head-sub{margin-left:auto;display:flex;align-items:center;gap:10px}
   .online-count{font-size:.82rem;color:var(--ink-soft);font-weight:500}
   button{
@@ -79,7 +79,7 @@
     color:#fff;font-weight:700;font-size:.95rem;flex:none;
   }
   .member .m-name{font-weight:600;font-size:.92rem;line-height:1.15}
-  .member .m-status{font-size:.72rem;color:var(--ink-soft);display:flex;align-items:center;gap:5px}
+  .member .m-status{font-size:.78rem;color:var(--ink-soft);display:flex;align-items:center;gap:5px}
   .sdot{width:8px;height:8px;border-radius:50%;background:#c3b294;flex:none}
   .sdot.on{background:var(--ok)}
 
@@ -98,7 +98,7 @@
   }
   .to-label{font-size:.8rem;color:var(--ink-soft)}
   .to-label strong{color:var(--ink);font-weight:600}
-  .time{margin-left:auto;font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .time{margin-left:auto;font-size:.78rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
   .msg-text{font-size:.98rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
   .skill-box{
     margin-top:10px;background:rgba(255,255,255,.65);border:1px dashed rgba(51,38,26,.25);
@@ -120,7 +120,7 @@
     background:color-mix(in srgb, var(--head-bg) 92%, transparent);
     backdrop-filter:blur(8px);
     border-top:1px solid var(--card-line);
-    margin:0 -16px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));
+    margin:0 -16px;padding:14px 20px calc(26px + env(safe-area-inset-bottom));
   }
   .composer-row{display:flex;gap:10px;align-items:flex-end}
   select{
@@ -132,14 +132,14 @@
     flex:1;border:1.5px solid var(--card-line);border-radius:14px;background:#fff;
     padding:13px 14px;resize:none;height:50px;min-height:50px;max-height:130px;line-height:1.45;
   }
-  textarea::placeholder{color:#a68d68}
+  textarea::placeholder{color:#8a6d3f}
   .btn-send{
     border:none;background:var(--ink);color:#fdf8ec;font-size:.92rem;padding:13px 24px;
     box-shadow:0 4px 12px rgba(51,38,26,.25);
   }
   .btn-send:hover{transform:translateY(-1px)}
   .btn-send:disabled{opacity:.55;cursor:wait;transform:none}
-  .composer-note{font-size:.74rem;color:var(--ink-soft);margin-top:8px}
+  .composer-note{font-size:.78rem;color:var(--ink-soft);margin-top:10px;margin-bottom:2px}
   @media (max-width:560px){
     h1{font-size:1.15rem}
     .head-sub{margin-left:0;width:100%;justify-content:space-between}
@@ -184,7 +184,7 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
 
 const PALETTES = {
-  green:  { card:"#dcefe2", chip:"#1e9e57" },
+  green:  { card:"#dcefe2", chip:"#157347" },
   purple: { card:"#f6e0ef", chip:"#a83d8f" },
   ochre:  { card:"#f8ecd2", chip:"#c07f10" },
   blue:   { card:"#dfeaf6", chip:"#2f6fd0" },
