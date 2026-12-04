@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bridge-muse-v2-19';
+const CACHE_NAME = 'bridge-muse-v2-20';
 const APP_SHELL = [
   './',
   './index.html',
