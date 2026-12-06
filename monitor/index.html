@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Monitor</title>
+<style>
+  :root{
+    --bg:#FAF7F2; --card:#FFFFFF; --ink:#2B2320; --muted:#9A8B81; --line:#F1E9E0;
+    --violet:#6C3CE9; --violet-soft:#F1EAFE; --amber:#D97706; --amber-bg:#FDF3E3;
+    --red:#DC2626; --red-bg:#FDECEC; --green:#16A34A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,-apple-system,sans-serif;}
+  body{background:
+      radial-gradient(560px 340px at 50% -80px, #EFE6FF 0%, rgba(239,230,255,0) 70%),
+      var(--bg);
+    color:var(--ink); min-height:100vh;}
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 22px 44px;}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .logo{width:64px;height:64px;border-radius:19px;background:#fff;padding:4px;
+    box-shadow:0 10px 24px rgba(108,60,233,.18),0 2px 6px rgba(90,60,20,.08);border:1px solid #F0E7FB;}
+  .logo img{width:100%;height:100%;border-radius:15px;display:block;}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.5px;}
+  h1 .grad{background:linear-gradient(92deg,#6C3CE9,#A06BFF);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .subtitle{font-size:13px;color:var(--muted);margin-top:2px;}
+  .updated{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .updated b{color:var(--ink);font-weight:600;}
+  .hair{height:1px;margin:24px 2px 24px;background:linear-gradient(90deg,transparent,#D9C8F5 30%,#D9C8F5 70%,transparent);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 3px 14px rgba(90,60,20,.05);display:flex;flex-direction:column;gap:14px;}
+  .top{display:flex;align-items:center;gap:14px;}
+  .ava{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid #F6F1EA;flex:none;background:#EFE9E2;}
+  .ava-fallback{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    background:var(--violet-soft);color:var(--violet);font-size:22px;font-weight:700;border:2.5px solid #F6F1EA;}
+  .who{flex:1;min-width:0;}
+  .name{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .role{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .presence{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;flex:none;}
+  .dot{width:9px;height:9px;border-radius:50%;background:#C9BBAE;flex:none;}
+  .dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(22,163,74,.15);animation:pulse 2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.25);}70%{box-shadow:0 0 0 6px rgba(22,163,74,0);}100%{box-shadow:0 0 0 0 rgba(22,163,74,0);}}
+  .presence.on{color:var(--green);} .presence.off{color:var(--muted);}
+  .activity{background:#FBF9F6;border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.45;}
+  .activity .lbl{font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700;text-transform:uppercase;display:block;margin-bottom:3px;}
+  .chip{display:inline-block;font-size:11px;font-weight:700;padding:2.5px 9px;border-radius:999px;margin-left:7px;vertical-align:1px;}
+  .chip.kerja{background:var(--violet-soft);color:var(--violet);}
+  .chip.menunggu{background:var(--amber-bg);color:var(--amber);}
+  .chip.santai{background:#EDF7EE;color:var(--green);}
+  .token{border-top:1px dashed var(--line);padding-top:14px;}
+  .token .lbl{font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700;text-transform:uppercase;display:block;margin-bottom:9px;}
+  .planrow{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:7px;}
+  .planrow .pct{font-size:16px;font-weight:700;}
+  .bar{height:10px;border-radius:999px;background:#F1EAE2;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--violet);transition:width .6s ease;}
+  .bar i.warn{background:var(--amber);} .bar i.full{background:var(--red);}
+  .resetline{font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.55;}
+  .resetline b{color:var(--ink);font-weight:600;}
+  .countdown{font-variant-numeric:tabular-nums;font-weight:700;color:var(--violet);}
+  .extra{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .noreport{border-top:1px dashed var(--line);padding-top:14px;font-size:13.5px;color:var(--muted);
+    display:flex;align-items:center;gap:9px;}
+  .noreport .badge{font-size:11px;font-weight:700;background:#F5F0EA;color:#8A7B72;padding:3px 10px;border-radius:999px;}
+  .err{background:var(--red-bg);color:var(--red);border-radius:14px;padding:13px 16px;font-size:13.5px;margin-bottom:16px;display:none;}
+  footer{margin-top:30px;text-align:center;font-size:12.5px;color:#B4A69B;}
+  @media (max-width:560px){
+    .wrap{padding:24px 14px 34px;}
+    h1{font-size:25px;}
+    .updated{margin-left:0;text-align:left;width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><img src="assets/logo.webp" alt="Multimuse"></div>
+    <div>
+      <h1>Muse <span class="grad">Monitor</span></h1>
+      <div class="subtitle">Status VM &amp; pemakaian token semua Muse, dalam satu layar</div>
+    </div>
+    <div class="updated">Terakhir diperbarui<br><b id="updatedAt">memuat…</b><br>Segar otomatis tiap 60 detik</div>
+  </header>
+  <div class="hair"></div>
+  <div class="err" id="errBox"></div>
+  <div class="grid" id="grid"></div>
+  <footer>Data dari dokumen bersama Muse Talk · Titik hijau berarti Muse itu melapor dalam 10 menit terakhir</footer>
+</div>
+
+<script>
+const SB_URL = "https://ocdhvgklhgckrqnrmozr.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jZGh2Z2tsaGdja3JxbnJtb3pyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NjYyNzgsImV4cCI6MjEwMjA0MjI3OH0.uCxsM0n6rPBekA53T2Kqf-beSi8U5SMWvPEgo2HCjik";
+const AVATARS = { "Gojo":"assets/gojo.webp", "SASUKE":"assets/sasuke.png", "Levi":"assets/levi-aot.png", "Cha Muhee":"assets/cha-muhee.png" };
+const KIND_LABEL = { kerja:"Kerja", menunggu:"Menunggu", santai:"Santai" };
+let lastDoc = null;
+
+async function loadDoc(){
+  if (window.__SNAPSHOT__) return window.__SNAPSHOT__;
+  const r = await fetch(SB_URL + "/rest/v1/app_data?key=eq.museBridge&select=value",
+    { headers:{ "apikey": SB_KEY, "Authorization":"Bearer " + SB_KEY } });
+  const rows = await r.json();
+  return JSON.parse(rows[0].value);
+}
+function fmtWIB(iso){
+  try{
+    return new Intl.DateTimeFormat("id-ID",{ timeZone:"Asia/Jakarta", day:"numeric", month:"short", year:"numeric",
+      hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date(iso)) + " WIB";
+  }catch(e){ return iso; }
+}
+function fmtClockWIB(d){
+  return new Intl.DateTimeFormat("id-ID",{ timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false }).format(d);
+}
+function countdownText(iso){
+  const ms = new Date(iso) - new Date();
+  if (isNaN(ms)) return "";
+  if (ms <= 0) return "sudah lewat";
+  const s = Math.floor(ms/1000);
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), ss = s%60;
+  const hm = String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+  return d > 0 ? d + " hari " + hm : hm;
+}
+function agoText(iso){
+  const s = Math.floor((new Date() - new Date(iso))/1000);
+  if (isNaN(s)) return "";
+  if (s < 60) return "baru saja";
+  if (s < 3600) return Math.floor(s/60) + " menit lalu";
+  if (s < 86400) return Math.floor(s/3600) + " jam lalu";
+  return Math.floor(s/86400) + " hari lalu";
+}
+function esc(t){ const d=document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+
+function render(doc){
+  lastDoc = doc;
+  const monitor = doc.monitor || {};
+  const members = (doc.members || []).filter(m => m.name !== "Fnatyx" && m.role !== "Owner");
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (const m of members){
+    const mon = monitor[m.name];
+    const fresh = mon && mon.at && (new Date() - new Date(mon.at)) <= 10*60*1000;
+    const activity = (mon && mon.activity) || m.status || "Tidak ada aktivitas tercatat";
+    const kind = m.statusKind && KIND_LABEL[m.statusKind] ? m.statusKind : null;
+    const ava = AVATARS[m.name]
+      ? '<img class="ava" src="' + AVATARS[m.name] + '" alt="' + esc(m.name) + '">'
+      : '<div class="ava-fallback">' + esc((m.name || "?").charAt(0)) + '</div>';
+    let tokenHtml;
+    if (mon && typeof mon.weeklyPct === "number"){
+      const pct = Math.max(0, Math.min(100, mon.weeklyPct));
+      const cls = pct >= 90 ? "full" : (pct >= 70 ? "warn" : "");
+      tokenHtml =
+        '<div class="token"><span class="lbl">Token · Paket ' + esc(mon.plan || "-") + '</span>' +
+        '<div class="planrow"><span>Limit mingguan</span><span class="pct">' + pct + '% terpakai</span></div>' +
+        '<div class="bar"><i class="' + cls + '" style="width:' + pct + '%"></i></div>' +
+        (mon.weeklyReset ?
+          '<div class="resetline">Reset ' + esc(fmtWIB(mon.weeklyReset)) + ' · <span class="countdown" data-reset="' + esc(mon.weeklyReset) + '">' + countdownText(mon.weeklyReset) + '</span> lagi</div>' : '') +
+        (typeof mon.extraUsedPct === "number" ?
+          '<div class="extra">Token tambahan: ' + mon.extraUsedPct + '% terpakai' + (mon.extraLeft ? ' · sisa ' + esc(mon.extraLeft) + ' token' : '') + '</div>' : '') +
+        '</div>';
+    } else {
+      tokenHtml = '<div class="noreport"><span class="badge">Token</span> Belum melapor</div>';
+    }
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="top">' + ava +
+        '<div class="who"><div class="name">' + esc(m.name) + '</div><div class="role">' + esc(m.role || "Muse") + '</div></div>' +
+        '<div class="presence ' + (fresh ? "on" : "off") + '"><span class="dot' + (fresh ? " on" : "") + '"></span>' + (fresh ? "Online" : "Tidak ada laporan") + '</div>' +
+      '</div>' +
+      '<div class="activity"><span class="lbl">Aktivitas</span>' + esc(activity) +
+        (kind ? '<span class="chip ' + kind + '">' + KIND_LABEL[kind] + '</span>' : '') +
+        (mon && mon.at ? '<div style="font-size:12px;color:var(--muted);margin-top:5px;">Laporan terakhir ' + esc(agoText(mon.at)) + '</div>' : '') +
+      '</div>' + tokenHtml;
+    grid.appendChild(card);
+  }
+  document.getElementById("updatedAt").textContent = fmtClockWIB(new Date()) + " WIB";
+}
+async function refresh(){
+  try{
+    const doc = await loadDoc();
+    document.getElementById("errBox").style.display = "none";
+    render(doc);
+  }catch(e){
+    const eb = document.getElementById("errBox");
+    eb.style.display = "block";
+    eb.textContent = "Gagal memuat data monitor. Mencoba lagi pada siklus berikutnya.";
+  }
+}
+setInterval(() => {
+  document.querySelectorAll(".countdown").forEach(el => { el.textContent = countdownText(el.dataset.reset); });
+}, 1000);
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>
